@@ -87,7 +87,7 @@ export function PollView({ address }: { address: string }) {
           {poll.hasVoted && <YourBallotPanel poll={poll} />}
 
           {poll.isVoter && !poll.hasVoted && poll.state !== PollState.Revealed && (
-            <VotePanel poll={poll} />
+            <VotePanel poll={poll} expired={expired} />
           )}
 
           {canFinalize && <FinalizePanel poll={poll} />}

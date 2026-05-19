@@ -6,7 +6,7 @@ import type { PollData } from "../usePoll";
 import { useTx, txErrorMessage } from "../useTx";
 import { encryptVoteIndex } from "../fhevm";
 
-export function VotePanel({ poll }: { poll: PollData }) {
+export function VotePanel({ poll, expired }: { poll: PollData; expired: boolean }) {
   const { address } = useAccount();
   const tx = useTx(() => poll.refetch());
   const [selected, setSelected] = useState<number | null>(null);
@@ -48,8 +48,10 @@ export function VotePanel({ poll }: { poll: PollData }) {
 
       {poll.state === PollState.Setup ? (
         <p className="text-sm text-[var(--color-muted)]">Voting has not opened yet.</p>
-      ) : poll.state === PollState.Closed ? (
-        <p className="text-sm text-[var(--color-muted)]">Voting has closed.</p>
+      ) : poll.state === PollState.Closed || expired ? (
+        <p className="text-sm text-[var(--color-muted)]">
+          Voting has ended — no more ballots can be cast.
+        </p>
       ) : (
         <>
           <div className="flex flex-col gap-2">
