@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useReadContract } from "wagmi";
 import { ZAMA_VOTE_POLL_ABI } from "../abi";
 import type { PollData } from "../usePoll";
@@ -16,7 +16,7 @@ export function ResultsPanel({ poll }: { poll: PollData }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  async function decrypt() {
+  const decrypt = useCallback(async () => {
     if (!handles) return;
     setLoading(true);
     setError("");
@@ -31,7 +31,17 @@ export function ResultsPanel({ poll }: { poll: PollData }) {
     } finally {
       setLoading(false);
     }
-  }
+  }, [handles]);
+
+  // The tallies are public once revealed — decrypt and show them automatically,
+  // no click needed. Runs once when the tally handles become available.
+  const startedRef = useRef(false);
+  useEffect(() => {
+    if (handles && !startedRef.current) {
+      startedRef.current = true;
+      void decrypt();
+    }
+  }, [handles, decrypt]);
 
   const total = results ? results.reduce((a, b) => a + b, 0n) : 0n;
   const max = results ? results.reduce((a, b) => (b > a ? b : a), 0n) : 0n;
@@ -44,21 +54,24 @@ export function ResultsPanel({ poll }: { poll: PollData }) {
 
       {!results && (
         <>
-          <p className="text-sm text-[var(--color-muted)] mb-3">
-            The poll is revealed. Decrypt the homomorphic tallies via the Gateway —
-            anyone can verify them.
-          </p>
-          <button
-            className="btn btn-primary text-sm"
-            disabled={loading || !handles}
-            onClick={decrypt}
-          >
-            {loading ? "Decrypting…" : "Decrypt results"}
-          </button>
-          {error && (
-            <p className="text-xs mt-3" style={{ color: "var(--color-bad)" }}>
-              {error}
+          {!error && (
+            <p className="text-sm text-[var(--color-muted)]">
+              {loading ? "Decrypting tallies…" : "Loading results…"}
             </p>
+          )}
+          {error && (
+            <>
+              <p className="text-xs mb-3" style={{ color: "var(--color-bad)" }}>
+                {error}
+              </p>
+              <button
+                className="btn btn-ghost text-sm"
+                disabled={loading || !handles}
+                onClick={decrypt}
+              >
+                {loading ? "Decrypting…" : "Try again"}
+              </button>
+            </>
           )}
         </>
       )}
