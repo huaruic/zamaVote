@@ -1,0 +1,13 @@
+node_modules/
+artifacts/
+cache/
+types/
+dist/
+.env
+.env.local
+coverage/
+coverage.json
+fhevmTemp/
+frontend/dist/
+frontend/node_modules/
+.DS_Store
