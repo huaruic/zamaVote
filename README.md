@@ -47,9 +47,11 @@ choice never does.
 
 - [🧠 How It Works](#how-it-works)
 - [🔒 Privacy Model](#privacy-model)
+- [🎮 Using the App](#using-the-app)
 - [🛠️ Tech Stack](#tech-stack)
 - [📂 Project Structure](#project-structure)
 - [⚡ Quick Start](#quick-start)
+- [🚀 Deploy Your Own](#deploy)
 - [📜 Smart Contracts](#smart-contracts)
 - [🌐 Network](#network)
 - [📄 License](#license)
@@ -94,6 +96,43 @@ ZamaVote is a **secret ballot**, not anonymous voting:
 Even after a poll is revealed, the link between a voter and their choice is
 **never** public. Each ballot is stored encrypted with decryption rights granted
 to that voter alone — a voter can look up their own choice; nobody else can.
+
+<a id="using-the-app"></a>
+
+## 🎮 Using the App
+
+> **You need:** the [MetaMask](https://metamask.io) browser wallet, your network
+> set to **Sepolia**, and a little **Sepolia test ETH** for gas — grab some for
+> free from a faucet such as the
+> [Google Cloud Sepolia faucet](https://cloud.google.com/application/web3/faucet/ethereum/sepolia).
+
+### 🆕 Create a poll
+
+1. Open the app, click **Connect Wallet**, and switch to **Sepolia**.
+2. On the home page, enter your **question** and **2–8 options**, then click **Create poll**.
+3. Open the new poll. In **Admin controls**, add voter addresses (one per row),
+   optionally tick **Include myself as a voter**, set the duration, and click
+   **Open poll** — voting is now live and the allowlist is frozen.
+
+You are the **admin** of any poll you create.
+
+### 🗳️ Cast a vote
+
+1. Open the poll and connect your wallet on Sepolia.
+2. Only allowlisted wallets can vote. Pick an option and click **Cast encrypted
+   ballot** — your choice is encrypted in the browser before it is sent.
+3. After voting, a **Your ballot** panel appears. **Reveal my choice** decrypts
+   *your own* vote (one signature, no gas) — only you can ever do this.
+
+### 📊 See the results
+
+1. Once the deadline passes, **anyone** can click **Publish results** — one
+   transaction closes the poll and unseals the tallies.
+2. The **Results** panel then decrypts and shows the per-option totals
+   automatically.
+
+Results are the **totals only** — which wallet voted for which option is never
+revealed.
 
 <a id="tech-stack"></a>
 
@@ -184,6 +223,33 @@ Open the printed URL, connect your wallet on Sepolia, and create a poll. 🎉
 > threads that need `SharedArrayBuffer`, exposed only under cross-origin
 > isolation. The dev and preview servers send the required COOP/COEP headers —
 > any host you deploy the frontend to must do the same.
+
+<a id="deploy"></a>
+
+## 🚀 Deploy Your Own
+
+ZamaVote is a **static frontend + on-chain contracts** — there is no server to
+run and no database.
+
+1. **Contracts** — deploy the factory once with `npm run deploy:sepolia` (see
+   [Quick Start](#quick-start)). This *is* the backend; it lives on Sepolia.
+2. **Frontend** — host the static build on any provider that can send custom
+   response headers. The FHE SDK needs **cross-origin isolation**, so the host
+   must serve `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy`.
+   **Vercel**, **Cloudflare Pages** and **Netlify** all work — **GitHub Pages
+   does not** (it cannot send custom headers).
+
+### Vercel (recommended)
+
+The repo ships [`frontend/vercel.json`](./frontend/vercel.json) with the
+required headers already configured.
+
+1. Import the GitHub repo at [vercel.com](https://vercel.com).
+2. Set **Root Directory** to `frontend`.
+3. Add an environment variable — `VITE_FACTORY_ADDRESS` = your deployed factory address.
+4. Deploy. Every `git push` to `main` redeploys automatically.
+
+Share the resulting URL — anyone with MetaMask and Sepolia test ETH can use it.
 
 <a id="smart-contracts"></a>
 
